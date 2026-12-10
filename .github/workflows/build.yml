@@ -1,0 +1,26 @@
+name: Build Poketch IPA (arm64)
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project Poketch.xcodeproj -scheme Poketch \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO build
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Poketch.app Payload/
+          echo "--- Watch app architectures:"
+          lipo -archs "Payload/Poketch.app/Watch/Poketch WatchKit App.app/Poketch WatchKit App" || true
+          zip -r -y Poketch-arm64.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Poketch-arm64-ipa
+          path: Poketch-arm64.ipa
