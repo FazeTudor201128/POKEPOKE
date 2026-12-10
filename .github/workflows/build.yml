@@ -9,7 +9,8 @@ jobs:
       - name: Build (unsigned)
         run: |
           xcodebuild -project Poketch.xcodeproj -scheme Poketch \
-            -configuration Release -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             ONLY_ACTIVE_ARCH=NO build
@@ -17,6 +18,7 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Poketch.app Payload/
+          find Payload -maxdepth 3
           echo "--- Watch app architectures:"
           lipo -archs "Payload/Poketch.app/Watch/Poketch WatchKit App.app/Poketch WatchKit App" || true
           zip -r -y Poketch-arm64.ipa Payload
